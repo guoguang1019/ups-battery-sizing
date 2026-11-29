@@ -1,0 +1,11 @@
+{
+  "kva": 30,
+  "supply": 380,
+  "load": 80,
+  "pf": 0.9,
+  "eff": 95,
+  "batv": 384,
+  "cellv": "auto",
+  "time": "1小时",
+  "engineering": true
+}
