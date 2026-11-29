@@ -36,6 +36,18 @@ AGING_FACTOR = 1.25      # 寿命末期容量衰减至 80% 的裕量
 DESIGN_MARGIN = 1.10     # 设计裕量
 MAX_GROUPS = 4           # 并联电池组上限（YD/T 799、工程惯例）
 
+# 断路器/塑壳标准额定电流等级（GB/T 14048 壳架等级序列）
+STD_GRADES = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250,
+              320, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000]
+
+
+def next_grade(a: float) -> float:
+    """取大于 a 的最小标准额定电流等级。"""
+    for g in STD_GRADES:
+        if g > a:
+            return float(g)
+    return float(a)
+
 
 # ---------------------------------------------------------------- 工具
 def norm_time(v: Any) -> str:
@@ -196,11 +208,15 @@ def lead_report(inp: dict) -> dict:
                  ("电池", float(host["电池组开关"]), e["电池组最大电流A"])]
         checks.append("开关按 ≥1.25×持续电流 校核：" + "；".join(
             f"{n} {sw:.0f}A 对 {c * 1.25:.1f}A" for n, sw, c in pairs))
-        short = [f"{n}开关 {sw:.0f}A < {c * 1.25:.1f}A（1.25×{c:.1f}A）"
-                 for n, sw, c in pairs if sw < c * 1.25]
-        if short:
-            warnings.append("标准主机配置的开关裕量不足 1.25 倍，须按所选品牌样本上调一档："
-                            + "；".join(short))
+        fail = [(n, sw, c) for n, sw, c in pairs if sw < c]              # 硬伤：开关 < 持续电流
+        tight = [(n, sw, c) for n, sw, c in pairs if c <= sw < c * 1.25]  # 标准等级，裕量 <1.25
+        if fail:
+            warnings.append("开关额定电流小于持续电流，必须换大：" + "；".join(
+                f"{n}开关 {sw:.0f}A < 持续 {c:.1f}A，本级应选 ≥{next_grade(c):.0f}A"
+                for n, sw, c in fail))
+        if tight:
+            checks.append("开关取厂家标准等级、裕量不足 1.25 倍（非硬伤，须按样本确认脱扣整定与短时耐受）："
+                          + "；".join(f"{n} {sw:.0f}A / {c:.1f}A = {sw / c:.2f}" for n, sw, c in tight))
     else:
         checks.append(f"开关按 ≥1.25×持续电流 自行选配：输入 ≥{e['最大输入电流A'] * 1.25:.1f}A，"
                       f"输出 ≥{e['最大输出电流A'] * 1.25:.1f}A，电池 ≥{e['电池组最大电流A'] * 1.25:.1f}A")

@@ -96,6 +96,7 @@ details[open] summary:before{content:"▾"}
   .foot{font-size:11px;line-height:1.7;margin-top:16px}
   #res-s th,#res-s td{white-space:normal}
   #res-s td:first-child,#res-s td:nth-child(2),#res-s td:nth-child(3){white-space:nowrap}
+  #res-s th:nth-child(1),#res-s th:nth-child(2),#res-s th:nth-child(3){white-space:nowrap}
   #res-s td{padding:7px 8px}
   #res-s td.chk{font-size:11px;line-height:1.55}
   .tw table th:first-child,.tw table td:first-child{position:sticky;left:0;z-index:2;background:#fff}
@@ -186,11 +187,15 @@ function specTable(sp,e){
       未匹配到标准主机规格，请按 ≥1.25×持续电流 自行选配：输入 ${f(e.最大输入电流A*1.25,1)} A / 输出 ${f(e.最大输出电流A*1.25,1)} A / 电池 ${f(e.电池组最大电流A*1.25,1)} A。</div>`;
   }
   const row=(name,sw,ca,need)=>{
-    const swv=parseFloat(sw)||0, ok=swv>=need*1.25;
+    const swv=parseFloat(sw)||0, ratio=need>0?swv/need:9;
+    let tag,style;
+    if(swv<need){ tag=`⚠ ${f(ratio,2)} 倍，小于持续电流，须换大`; style=' style="color:#dc2626;font-weight:600"'; }
+    else if(swv<need*1.25){ tag=`${f(ratio,2)} 倍（标准等级）`; style=' style="color:#b45309"'; }
+    else { tag=`${f(ratio,2)} 倍 ✓`; style=' style="color:#15803d"'; }
     return `<tr><td><b>${name}</b></td><td><b>${sw} A</b></td><td><b>${ca}</b></td>`+
-      `<td class="chk"${ok?"":' style="color:#b45309;font-weight:600"'}>≥1.25×${f(need,1)} A = ${f(need*1.25,1)} A${ok?"":" ⚠ 需上调一档"}</td></tr>`;
+      `<td class="chk"${style}>≥1.25×${f(need,1)} = ${f(need*1.25,1)} A ｜ ${tag}</td></tr>`;
   };
-  return `<table><thead><tr><th>回路</th><th>开关规格</th><th>线材规格</th><th>校核（断路器 ≥1.25×持续电流）</th></tr></thead><tbody>
+  return `<table><thead><tr><th>回路</th><th>开关规格</th><th>线材规格</th><th>校核（持续电流 × 1.25，括号内为实际倍数）</th></tr></thead><tbody>
     ${row("输入侧",sp.input.switch_a,sp.input.cable,e.最大输入电流A)}
     ${row("输出侧",sp.output.switch_a,sp.output.cable,e.最大输出电流A)}
     ${row("电池连接",sp.battery.switch_a,sp.battery.cable,e.电池组最大电流A)}
@@ -246,7 +251,14 @@ function calc(){
   if(cab)tips.push(`电池柜：${pick.g} 个 ${cab.型号}（${cab.尺寸}mm），单柜 ${cab.cap} 节，共可放 ${pick.g*cab.cap} 节 ≥ ${total} 节，请核对安装空间与门宽`);
   else tips.push("2V 电池按电池架/定制柜配置，需厂家出图并核对承重");
   tips.push(`总重 ${f(wt,1)} kg，超过 1 吨须做楼板荷载复核（机房活荷载一般 8~10 kN/m²）`);
-  if(sp)tips.push(`开关校核：输入 ${sp.input.switch_a}A 对 ${f(inA*1.25,1)}A；输出 ${sp.output.switch_a}A 对 ${f(outA*1.25,1)}A；电池 ${sp.battery.switch_a}A 对 ${f(groupA*1.25,1)}A`);
+  if(sp){
+    tips.push(`开关校核：输入 ${sp.input.switch_a}A 对 ${f(inA*1.25,1)}A；输出 ${sp.output.switch_a}A 对 ${f(outA*1.25,1)}A；电池 ${sp.battery.switch_a}A 对 ${f(groupA*1.25,1)}A`);
+    const pr=[["输入",sp.input.switch_a,inA],["输出",sp.output.switch_a,outA],["电池",sp.battery.switch_a,groupA]];
+    const bad=pr.filter(([n,sw,need])=>parseFloat(sw)<need);
+    if(bad.length)tips.push(`⚠ 开关额定电流小于持续电流，必须换大：`+bad.map(([n,sw,need])=>`${n} ${sw}A &lt; ${f(need,1)}A`).join("；"));
+    const tight=pr.filter(([n,sw,need])=>parseFloat(sw)>=need&&parseFloat(sw)<need*1.25);
+    if(tight.length)tips.push(`开关取厂家标准等级、裕量不足 1.25 倍（须按样本确认脱扣整定）：`+tight.map(([n,sw,need])=>`${n} ${sw}A/${f(need,1)}A=${f(sw/need,2)}`).join("；"));
+  }
   if(pick.g>1)tips.push(`并联 ${pick.g} 组：须同型号同批次、等长电缆、做均流；组数须 ≤4 组`);
   if(load>80)tips.push("负载率偏高：单机建议 ≤70%，并机 ≤50%");
   $("#tips").innerHTML="<ul class='tips'>"+tips.map(t=>`<li>${t}</li>`).join("")+"</ul>";
