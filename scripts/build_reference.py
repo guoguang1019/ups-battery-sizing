@@ -15,6 +15,8 @@ MD = os.path.join(ROOT, "references", "battery-database.md")
 HDR = {"UPS输入电缆": "UPS输入线材", "UPS输出电缆": "UPS输出线材", "电池组电缆": "电池线材"}
 NOTE = ("**重量、尺寸**取自 2026-11-29 提供的《工作簿3.xlsx》（重量 kg / 尺寸 mm）；"
         "开关与线材取自 ups123.cn 公开数据表。")
+DOUBT = ("⚠️ **存疑（按原表照录，未擅改）**：160KVA（202kg）轻于 120KVA（266kg）；"
+         "500KVA 与 600KVA 同为 900kg，而 600KVA 尺寸更小。若与实际机型不符，请回查厂家样本。")
 
 
 def main() -> int:
@@ -45,6 +47,8 @@ def main() -> int:
         "按 `kVA + 供电制式` 取最接近的一档；跨品牌须以该品牌样本为准。",
         "",
         NOTE,
+        "",
+        DOUBT,
         "",
         table,
         "",
