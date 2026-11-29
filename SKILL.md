@@ -139,12 +139,12 @@ __
 | 文件 | 内容 |
 |---|---|
 | `references/battery-database.md` | 12V/2V 恒功率放电表、电池柜可放节数、UPS 主机开关线材表、铅酸 vs 锂电对比 |
-| `references/calc-method.md` | 公式推导、裕量系数、硬约束、开关线材校核、与站点原算法的差异、常见错误、规范依据 |
+| `references/calc-method.md` | 公式推导、裕量系数、硬约束、开关线材校核、与原算法的差异、常见错误、规范依据 |
 | `scripts/battery_data.json` | 上述数据的机器可读版本 |
 | `scripts/battery_sizing.py` | 计算引擎（CLI，纯标准库，无第三方依赖） |
 | `scripts/build_calculator.py` | 生成离线单页 HTML 计算器 |
 
-数据来源：ups123.cn 站点公开数据表（`assets/js/data.js`），放电表口径为 1.75V/cell、25℃、新电池。
+放电表口径为 1.75V/cell、25℃、新电池。
 品牌不同会有差异，正式投标应换用所投品牌的放电曲线。
 
 ## 输出红线

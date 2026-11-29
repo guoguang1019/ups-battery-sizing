@@ -3,7 +3,7 @@
 """
 UPS 蓄电池选型与续航精算引擎
 ================================
-算法来源：ups123.cn 铅酸/锂电在线计算器（恒功率法 W/cell @1.75V/cell, 25℃）
+算法：恒功率法（W/单体 @1.75V/cell, 25℃）
 增强项：IEEE 485 / GB 50174 设计裕量（老化 1.25、设计 1.10、温度修正）、
         2V 电池兜底选型、并联组数 ≤4 硬约束、主机开关电缆配套反查、反算续航。
 
@@ -68,13 +68,13 @@ def electrical(kva: float, supply: int, load_pct: float, pf: float, eff: float, 
     efff = eff / 100.0
     actual = kva * pf * load                                   # 实际有功功率 kW
     if int(supply) == 220:
-        in_a = kva * 1000 / 220 / 0.8                          # 站点口径：按 0.8 输入功率因数
+        in_a = kva * 1000 / 220 / 0.8                          # 原算法口径：按 0.8 输入功率因数
     else:
         in_a = kva * 1000 / 380 / 1.73 / 0.8
     out_a = in_a * 0.8
     dc_kw = actual / efff                                      # 直流侧功率 kW
     bat_a = dc_kw * 1000 / batv
-    group_a = kva * 1000 * pf / batv * 1.15                    # 站点口径（含 1.15 纹波/效率系数）
+    group_a = kva * 1000 * pf / batv * 1.15                    # 原算法口径（含 1.15 纹波/效率系数）
     cell_power = dc_kw * 1000 / batv * 2                       # W/2V单体（恒功率法核心量）
     return {
         "实际功率kW": actual, "最大输入电流A": in_a, "最大输出电流A": out_a,
@@ -165,7 +165,7 @@ def lead_report(inp: dict) -> dict:
 
     e = electrical(kva, supply, load, pf, eff, batv)
 
-    # 工程裕量 vs 站点原始口径
+    # 工程裕量 vs 原算法口径
     factor = (AGING_FACTOR * DESIGN_MARGIN) if engineering else 1.0
     req = e["电池单体功率W"] * factor
     pick = pick_lead(req, cellv, time_key, [12, 2] if inp.get("cellv") in (None, "auto") else [cellv], batv)
