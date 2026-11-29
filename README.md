@@ -82,6 +82,14 @@ scripts/battery_data.json     放电表与主机规格数据
 scripts/build_calculator.py   生成离线单页计算器
 scripts/example_input.json    参数文件示例
 assets/calculator.html        离线计算器成品（单文件、无依赖）
+docs/index.html               GitHub Pages 发布副本（由 build_calculator.py 生成）
+```
+
+重新生成计算器（两份同步）：
+
+```bash
+python3 scripts/build_calculator.py assets/calculator.html --title "UPS 蓄电池选型计算器（离线版）"
+python3 scripts/build_calculator.py docs/index.html --title "UPS 蓄电池选型计算器"
 ```
 
 ## 算法要点
