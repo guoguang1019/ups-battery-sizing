@@ -340,7 +340,8 @@ def render(rep: dict) -> str:
                      f"单柜 {s['cabinet']['单柜可放']} 节")
         if s.get("alternatives"):
             L.append("  备选方案          : " + "；".join(
-                f"{a['series']} {a['model']} × {a['groups']}组（{a['margin']:.2f}倍, {a['weight']:.0f}kg）"
+                f"{a['model'] if str(a['model']).startswith(str(a['series'])) else a['series'] + ' ' + a['model']}"
+                f" × {a['groups']}组（{a['margin']:.2f}倍, {a['weight']:.0f}kg）"
                 for a in s["alternatives"][:2]))
         L.append("")
         L.append("【输入侧规格】")

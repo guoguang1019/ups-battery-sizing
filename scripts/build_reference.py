@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""从 scripts/battery_data.json 重新生成 references/battery-database.md 中的主机规格表。
+"""从 scripts/battery_data.json 重新生成 references/battery-database.md 的第 3、4 节。
 
-只重写第 4 节（UPS 主机配套规格）的表体，其余章节保持原样，避免手工转录出错。
+第 3 节 = 电池柜规格（可放节数），第 4 节 = UPS 主机配套规格。
+其余章节保持原样，避免手工转录出错。
 用法：python3 scripts/build_reference.py
 """
 from __future__ import annotations
@@ -21,47 +22,52 @@ DOUBT = ("⚠️ **存疑（按原表照录，未擅改）**：160KVA（202kg）
 DOUBT2 = ("⚠️ **电池回路注意**：60KVA 电池开关 160A 低于满负载持续电流 161.7A（含 1.15 纹波系数），"
           "本级宜取 200A；10KVA/220V 电池线材 1*6（约 40~50A 载流量）对 53.9A 已接近上限，"
           "若为管内敷设须放大。上述均按原表照录，未擅改。")
+CAB_NOTE = ("型号规则：`C-{节数}` 为 100Ah 及以下档（如 C-16 = 可放 16 节 100Ah 级），"
+            "`CE{节数}-{容量档}` 为 150/200Ah 档（如 CE32-150 = 可放 32 节 150Ah 级）。"
+            "`/` 表示该柜不可放此容量电池；同一柜可放不同容量电池时按表列节数取小。")
+CAB_SOURCE = "型号取自 2026-11-29 提供的《工作簿5.xlsx》；尺寸与可放节数沿用原表，未改动。"
+
+
+def md_table(rows: list[dict], hdr: dict | None = None) -> str:
+    cols = list(rows[0].keys())
+    head = "| " + " | ".join((hdr or {}).get(c, c) for c in cols) + " |"
+    sep = "|" + "|".join(["---"] * len(cols)) + "|"
+    body = ["| " + " | ".join(str(r.get(c, "")).replace("|", "/") for c in cols) + " |"
+            for r in rows]
+    return "\n".join([head, sep] + body)
+
+
+def section_bounds(lines: list[str], num: int) -> tuple[int, int]:
+    """返回第 num 节的 [start, end) 行索引（end 指向下一节标题）。"""
+    start = next(i for i, l in enumerate(lines) if l.startswith(f"## {num}."))
+    nxt = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("## "))
+    return start, nxt
 
 
 def main() -> int:
     data = json.load(open(DATA, encoding="utf-8"))
-    hosts = data["upsHosts"]
-
-    cols = list(hosts[0].keys())
-    head = "| " + " | ".join(HDR.get(c, c) for c in cols) + " |"
-    sep = "|" + "|".join(["---"] * len(cols)) + "|"
-    body = [
-        "| " + " | ".join(str(r.get(c, "")).replace("|", "/") for c in cols) + " |"
-        for r in hosts
-    ]
-    table = "\n".join([head, sep] + body)
-
     lines = open(MD, encoding="utf-8").read().split("\n")
-    try:
-        start = next(i for i, l in enumerate(lines) if l.startswith("## 4. UPS 主机配套规格"))
-        end = next(i for i, l in enumerate(lines) if i > start and l.startswith("## 5."))
-    except StopIteration:
-        print("未找到第 4 / 第 5 节，放弃写入")
-        return 1
 
-    new_sec = [
-        lines[start],
-        "",
-        "**输入开关、输入线材、输出开关、输出线材、电池开关、电池线材**六项即计算书「开关与线材」段的取值来源。",
-        "按 `kVA + 供电制式` 取最接近的一档；跨品牌须以该品牌样本为准。",
-        "",
-        NOTE,
-        "",
-        DOUBT,
-        "",
-        DOUBT2,
-        "",
-        table,
-        "",
-    ]
-    out = lines[:start] + new_sec + lines[end:]
-    open(MD, "w", encoding="utf-8").write("\n".join(out))
-    print(f"已重写第 4 节：{len(hosts)} 行 → {MD}")
+    # 先改靠后的第 4 节，再改第 3 节，避免前面的行号位移
+    for num, builder in (
+        (4, lambda: ["## 4. UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）", "",
+                     "**输入开关、输入线材、输出开关、输出线材、电池开关、电池线材**六项"
+                     "即计算书「开关与线材」段的取值来源。",
+                     "按 `kVA + 供电制式` 取最接近的一档；跨品牌须以该品牌样本为准。", "",
+                     NOTE, "", DOUBT, "", DOUBT2, "", md_table(data["upsHosts"], HDR), ""]),
+        (3, lambda: ["## 3. 电池柜规格（可放节数）", "",
+                     CAB_NOTE, "", CAB_SOURCE, "", md_table(data["cabinets"]), ""]),
+    ):
+        try:
+            start, end = section_bounds(lines, num)
+        except StopIteration:
+            print(f"未找到第 {num} 节，放弃写入")
+            return 1
+        lines = lines[:start] + builder() + lines[end:]
+        print(f"已重写第 {num} 节")
+
+    open(MD, "w", encoding="utf-8").write("\n".join(lines))
+    print(f"→ {MD}  （电池柜 {len(data['cabinets'])} 行 / 主机 {len(data['upsHosts'])} 行）")
     return 0
 
 

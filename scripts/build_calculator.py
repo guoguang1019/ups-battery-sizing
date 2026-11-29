@@ -245,7 +245,7 @@ function calc(){
   $("#concl").innerHTML=`<div class="concl">结论：配置 <b>${pick.g}</b> 组 × <b>${pick.cells}</b> 节 <b>${model}</b>
     （${pick.row["系列"]} 系列，${pick.row["容量"]}Ah/${pick.row["电压"]}V，${pick.row["尺寸"]}mm，单只 ${pick.row["重量"]}kg），
     共 <b>${total}</b> 节，电池总重 ≈ <b>${f(wt,1)}</b> kg，裕量 <b>${f(pick.margin)}</b> 倍。
-    ${pick.alts.length?"<br>备选："+pick.alts.map(a=>`${a.row["系列"]} ${a.row["型号"]}×${a.g}组（${f(a.margin)}倍）`).join("；"):""}</div>`;
+    ${pick.alts.length?"<br>备选："+pick.alts.map(a=>`${String(a.row["型号"]).startsWith(String(a.row["系列"]))?a.row["型号"]:a.row["系列"]+" "+a.row["型号"]}×${a.g}组（${f(a.margin)}倍）`).join("；"):""}</div>`;
 
   const tips=[];
   if(cab)tips.push(`电池柜：${pick.g} 个 ${cab.型号}（${cab.尺寸}mm），单柜 ${cab.cap} 节，共可放 ${pick.g*cab.cap} 节 ≥ ${total} 节，请核对安装空间与门宽`);

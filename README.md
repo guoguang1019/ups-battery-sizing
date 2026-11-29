@@ -65,11 +65,26 @@ python3 battery_sizing.py lead --kva 30 --batv 384 --time 2h --json
   配置              : 1 组 × 32 节 = 32 节
   选型功率/裕量     : 166.20 W/单体，裕量 1.02 倍
   电池总重          : 2448.0 kg
-  电池柜            : C32-200（1100x1220x1550mm）× 1，单柜 32 节
+  电池柜            : CE32-200（1100×1220×1550mm）× 1，单柜 32 节
+  备选方案          : 2V300AH × 1组（1.18倍, 3456kg）
 
-【输入侧规格】   输入开关 100 A / 输入线材 4*16+1*10
-【输出侧规格】   输出开关 100 A / 输出线材 4*16+1*10
-【电池连接规格】 电池开关 100 A / 电池连接线 1*16
+【输入侧规格】
+  输入开关          : 100 A（≥1.25×57.0A）
+  输入线材          : 4*16+1*10
+
+【输出侧规格】
+  输出开关          : 100 A（≥1.25×45.6A）
+  输出线材          : 4*16+1*10
+
+【电池连接规格】
+  电池开关          : 100 A（≥1.25×80.9A）
+  电池连接线        : 1*16
+
+【复核提示】
+  1. 电池柜：1 个 CE32-200（1100×1220×1550mm），单柜可放 32 节，共可放 32 节 ≥ 需求 32 节，请核对安装空间与门宽
+  2. 电池组总重 ≈ 2448.0 kg，请核对楼板荷载（机房活荷载一般 8~10 kN/m²，重型电池室需结构复核）
+  3. 开关按 ≥1.25×持续电流 校核：输入 100A 对 71.3A；输出 100A 对 57.0A；电池 100A 对 101.1A
+  4. 开关取厂家标准等级、裕量不足 1.25 倍（非硬伤，须按样本确认脱扣整定与短时耐受）：电池 100A / 80.9A = 1.24
 ```
 
 ## 目录
@@ -81,7 +96,7 @@ references/battery-database.md 12V/2V 放电表、电池柜、主机开关线材
 scripts/battery_sizing.py     计算引擎：lead / runtime / host 三模式
 scripts/battery_data.json     放电表与主机规格数据
 scripts/build_calculator.py   生成离线单页计算器
-scripts/build_reference.py    从 JSON 重新生成 references/battery-database.md 第 4 节
+scripts/build_reference.py    从 JSON 重新生成 battery-database.md 第 3、4 节（电池柜 / 主机）
 scripts/example_input.json    参数文件示例
 assets/calculator.html        离线计算器成品（单文件、无依赖）
 docs/index.html               GitHub Pages 发布副本（由 build_calculator.py 生成）
