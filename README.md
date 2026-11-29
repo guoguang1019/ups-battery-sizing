@@ -80,6 +80,7 @@ references/battery-database.md 12V/2V 放电表、电池柜、主机开关线材
 scripts/battery_sizing.py     计算引擎：lead / runtime / host 三模式
 scripts/battery_data.json     放电表与主机规格数据
 scripts/build_calculator.py   生成离线单页计算器
+scripts/build_reference.py    从 JSON 重新生成 references/battery-database.md 第 4 节
 scripts/example_input.json    参数文件示例
 assets/calculator.html        离线计算器成品（单文件、无依赖）
 docs/index.html               GitHub Pages 发布副本（由 build_calculator.py 生成）
@@ -109,7 +110,8 @@ python3 scripts/build_calculator.py docs/index.html --title "UPS 蓄电池选型
 
 ## 数据来源与免责
 
-放电表取自公开站点 ups123.cn 的数据表，口径为端电压 1.75V/cell、25℃、新电池。
+放电表与主机开关/线材取自公开站点 ups123.cn 的数据表，口径为端电压 1.75V/cell、25℃、新电池；
+**主机重量、尺寸**取自 2026-11-29 提供的《工作簿3.xlsx》（重量 kg / 尺寸 mm）。
 **结果仅用于方案初步测算**，工程实施须以所购品牌厂家放电曲线、GB 50174 / GB/T 19638.1 /
 YD/T 799 及现场规范复核。
 
