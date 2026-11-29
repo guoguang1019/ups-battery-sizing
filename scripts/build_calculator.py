@@ -158,8 +158,10 @@ function hostFor(kva,supply){
   return c.length?c.reduce((a,b)=>n(a["UPS容量"])<=n(b["UPS容量"])?a:b):null;
 }
 function cabinetFor(model,cells){
-  for(const c of D.cabinets){const cap=n(c[model]); if(cap&&cap>=cells)return{型号:c["电池柜型号"],尺寸:c["电池柜尺寸"],cap};}
-  return null;
+  // 取容量足够且最接近的柜（最小够用者）；表中同档顺序为 4/8/16/32/20/40，非升序
+  let best=null;
+  for(const c of D.cabinets){const cap=n(c[model]); if(cap&&cap>=cells&&(!best||cap<best.cap))best={型号:c["电池柜型号"],尺寸:c["电池柜尺寸"],cap};}
+  return best;
 }
 function pickLead(req,cellvPref,batv,timeKey){
   const pool = cellvPref==="auto"?[12,2]:[+cellvPref];

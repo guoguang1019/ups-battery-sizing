@@ -137,11 +137,20 @@ def pick_lead(cell_power: float, cellv: float, time_key: str,
 
 
 def cabinet_for(model: str, cells: int) -> dict | None:
+    """取「容量足够且最接近」的电池柜（按可放节数取最小够用者，而非表中首行）。
+
+    表中同容量档的柜按 4/8/16/32/20/40 排列，并非升序；若直接返回首个够用的，
+    需求 20 节会命中 32 节柜。故此处显式取最小值。
+    """
+    best = None
     for c in DATA["cabinets"]:
         cap = num(c.get(model))
-        if cap and cap >= cells:
-            return {"型号": c["电池柜型号"], "尺寸": c["电池柜尺寸"], "单柜可放": int(cap)}
-    return None
+        if cap and cap >= cells and (best is None or cap < best[0]):
+            best = (cap, c)
+    if best is None:
+        return None
+    cap, c = best
+    return {"型号": c["电池柜型号"], "尺寸": c["电池柜尺寸"], "单柜可放": int(cap)}
 
 
 def host_lookup(kva: float, supply: int) -> dict | None:
