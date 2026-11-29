@@ -5,11 +5,13 @@
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--bd:#e3e8f0;--tx:#1f2937;--mut:#6b7280;--pri:#2563eb;--pri-l:#e8f0fe;--ok:#0d9488}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
 h1{font-size:24px;margin:0 0 6px}
 .sub{color:var(--mut);margin:0 0 22px;font-size:13px}
 .grid{display:grid;grid-template-columns:392px 1fr;gap:20px;align-items:start}
+.grid>*{min-width:0}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
 .card h2{font-size:15px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
@@ -39,7 +41,10 @@ tr:last-child td{border-bottom:0}
 .tips{margin:10px 0 0;padding-left:18px;font-size:12.5px;color:var(--mut);line-height:1.9}
 .tips li{margin-bottom:2px}
 .err{color:#b91c1c;font-size:12.5px;margin-top:8px;display:none}
-.tw{overflow-x:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tw::-webkit-scrollbar{height:6px}
+.tw::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.tw::-webkit-scrollbar-track{background:transparent}
 details{margin-top:14px;border:1px solid var(--bd);border-radius:12px;background:#fff;overflow:hidden}
 summary{padding:13px 18px;cursor:pointer;font-weight:600;font-size:14px;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -47,6 +52,47 @@ summary:before{content:"▸";margin-right:8px;color:var(--pri)}
 details[open] summary:before{content:"▾"}
 .body{padding:0 18px 18px}
 .foot{margin-top:22px;color:var(--mut);font-size:11.5px;text-align:center}
+.sw{display:none;float:right;font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
+/* ---------- 移动端自适应 ---------- */
+@media(max-width:640px){
+  .wrap{padding:16px 13px 44px}
+  h1{font-size:19px;line-height:1.45}
+  .sub{font-size:12px;line-height:1.65;margin-bottom:15px;overflow-wrap:anywhere}
+  .grid{gap:14px}
+  .card{padding:15px 14px;border-radius:12px}
+  .card h2{font-size:14px;margin-bottom:12px;padding-bottom:9px}
+  input,select{font-size:16px;padding:10px 11px}          /* 16px 防 iOS 聚焦自动放大 */
+  button{padding:13px;font-size:15px}
+  .f{margin-bottom:14px}
+  .res{grid-template-columns:repeat(2,1fr);gap:8px}
+  .r{padding:8px 10px;border-radius:8px}
+  .r span{font-size:10.5px;line-height:1.45}
+  .r b{font-size:14.5px}
+  .sec{margin-bottom:15px}
+  .sec h3{font-size:12.5px}
+  table{font-size:12px}
+  th,td{padding:6px 8px}
+  th{font-size:11px}
+  td b{font-size:12.5px}
+  td.chk{font-size:11px}
+  .concl{font-size:12.5px;line-height:1.85;padding:11px 13px;border-radius:9px}
+  .tips{font-size:12px;padding-left:16px}
+  details{margin-top:11px;border-radius:10px}
+  summary{padding:12px 13px;font-size:13px}
+  .body{padding:0 13px 13px}
+  .foot{font-size:11px;line-height:1.7;margin-top:16px}
+  #res-s th,#res-s td{white-space:normal}
+  #res-s td:first-child,#res-s td:nth-child(2),#res-s td:nth-child(3){white-space:nowrap}
+  #res-s td{padding:7px 8px}
+  #res-s td.chk{font-size:11px;line-height:1.55}
+  .tw table th:first-child,.tw table td:first-child{position:sticky;left:0;z-index:2;background:#fff}
+  .tw table th:first-child{background:#f7f9fd}
+  .sw{display:inline-block}
+}
+@media(max-width:320px){
+  .res{grid-template-columns:1fr}
+  h1{font-size:18px}
+}
 </style></head><body><div class="wrap">
 <h1>UPS 蓄电池选型计算器</h1>
 <p class="sub">恒功率法（W/单体，1.75V/cell @25℃）· 阀控铅酸蓄电池选型 · 输出电池配置与输入 / 输出 / 电池三组开关线材规格</p>
@@ -82,10 +128,10 @@ details[open] summary:before{content:"▾"}
     <div id="tips"></div>
   </div>
 </div>
-<details open><summary>UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）</summary><div class="body tw" id="t-host"></div></details>
-<details><summary>12V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）</summary><div class="body tw" id="t-12"></div></details>
-<details><summary>2V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）</summary><div class="body tw" id="t-2"></div></details>
-<details><summary>电池柜规格与可放节数</summary><div class="body tw" id="t-cab"></div></details>
+<details open><summary>UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-host"></div></details>
+<details><summary>12V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-12"></div></details>
+<details><summary>2V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-2"></div></details>
+<details><summary>电池柜规格与可放节数<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-cab"></div></details>
 <p class="foot">结果用于方案初步测算，工程实施须结合厂家放电曲线与 GB 50174 / YD-T 799 等规范复核。</p>
 </div>
 <script>

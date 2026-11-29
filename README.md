@@ -18,6 +18,7 @@ git clone https://github.com/guoguang1019/ups-battery-sizing.git \
 ```
 
 也可以只用计算器——直接下载 `assets/calculator.html` 双击打开，纯前端、不联网、不上传任何数据。
+页面已做响应式适配，手机上打开自动单列排版，宽表格可左右滑动（首列吸附）。
 
 ## 快速开始
 
