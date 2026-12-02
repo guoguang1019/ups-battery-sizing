@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UPS 蓄电池选型计算器（离线版）</title>
+<title>UPS 蓄电池选型计算器</title>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--bd:#e3e8f0;--tx:#1f2937;--mut:#6b7280;--pri:#2563eb;--pri-l:#e8f0fe;--ok:#0d9488}
 *{box-sizing:border-box}
@@ -53,6 +53,18 @@ details[open] summary:before{content:"▾"}
 .body{padding:0 18px 18px}
 .foot{margin-top:22px;color:var(--mut);font-size:11.5px;text-align:center}
 .sw{display:none;float:right;font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
+/* ---------- 结果卡标题 + 复制按钮 ---------- */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.hd h2{margin:0;padding:0;border:0;font-size:15px}
+.copybtn{width:auto;padding:6px 12px;border:0;border-radius:7px;background:var(--pri);color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s}
+.copybtn:active{transform:translateY(1px)}
+.copybtn.done{background:var(--ok)}
+.copybtn.fail{background:#b91c1c}
+/* ---------- 参考资料工具条 ---------- */
+.refbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+.refttl{font-size:13px;font-weight:600;color:var(--mut);margin-right:auto}
+.mini{width:auto;padding:6px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;color:var(--tx);font-size:12px;font-weight:500;cursor:pointer}
+.mini:hover{border-color:var(--pri);color:var(--pri)}
 /* ---------- 移动端自适应 ---------- */
 @media(max-width:640px){
   .wrap{padding:16px 13px 44px}
@@ -89,13 +101,20 @@ details[open] summary:before{content:"▾"}
   .tw table th:first-child,.tw table td:first-child{position:sticky;left:0;z-index:2;background:#fff}
   .tw table th:first-child{background:#f7f9fd}
   .sw{display:inline-block}
+  .hd{margin-bottom:12px;padding-bottom:9px}
+  .hd h2{font-size:14px}
+  .copybtn{padding:8px 13px;font-size:12.5px}
+  .refbar{margin:16px 0 9px;gap:8px}
+  .refttl{font-size:12px;width:100%;margin:0 0 2px}
+  .mini{padding:9px 13px;font-size:12.5px}
 }
+@media print{.refbar,.copybtn{display:none}}
 @media(max-width:320px){
   .res{grid-template-columns:1fr}
   h1{font-size:18px}
 }
 </style></head><body><div class="wrap">
-<h1>UPS 蓄电池选型计算器（离线版）</h1>
+<h1>UPS 蓄电池选型计算器</h1>
 <p class="sub">恒功率法（W/单体，1.75V/cell @25℃）· 阀控铅酸蓄电池选型 · 输出电池配置与输入 / 输出 / 电池三组开关线材规格</p>
 <div class="grid">
   <div class="card">
@@ -121,7 +140,7 @@ details[open] summary:before{content:"▾"}
     <div id="err" class="err"></div>
   </div>
   <div class="card">
-    <h2>计算结果</h2>
+    <div class="hd"><h2>计算结果</h2><button id="copy" class="copybtn" type="button">复制结果</button></div>
     <div class="sec"><h3>电气量</h3><div class="res" id="res-e"></div></div>
     <div class="sec"><h3>电池选型</h3><div class="res" id="res-b"></div></div>
     <div class="sec"><h3>输入 / 输出 / 电池连接 规格</h3><div class="tw" id="res-s"></div></div>
@@ -129,10 +148,17 @@ details[open] summary:before{content:"▾"}
     <div id="tips"></div>
   </div>
 </div>
-<details open><summary>UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-host"></div></details>
+<div class="refbar">
+  <span class="refttl">参考资料 · 4 张数据表（默认收起）</span>
+  <button id="refAll" class="mini" type="button">全部展开</button>
+  <button id="refHide" class="mini" type="button">隐藏表格</button>
+</div>
+<div id="refs">
+<details><summary>UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-host"></div></details>
 <details><summary>12V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-12"></div></details>
 <details><summary>2V 阀控铅酸蓄电池恒功率放电表（W/单体 @1.75V/cell）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-2"></div></details>
 <details><summary>电池柜规格与可放节数<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-cab"></div></details>
+</div>
 <p class="foot">结果用于方案初步测算，工程实施须结合厂家放电曲线与 GB 50174 / YD-T 799 等规范复核。</p>
 </div>
 <script>
@@ -140,6 +166,25 @@ const D={"upsHosts": [{"UPS主机": "1KVA", "UPS供电": 220, "UPS容量": 1, "�
 const $=s=>document.querySelector(s);
 const n=v=>{const x=parseFloat(String(v??"").replace(/[^\d.\-]/g,""));return isFinite(x)?x:0};
 const f=(x,d=2)=>isFinite(x)?x.toFixed(d):"--";
+/* 纯文本排版：按显示宽度对齐（中文/全角算 2 列） */
+const WIDE=/[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/;
+const cw=s=>[...String(s)].reduce((a,c)=>a+(WIDE.test(c)?2:1),0);
+const pad=(s,w,right)=>{s=String(s);const d=Math.max(0,w-cw(s));return right?" ".repeat(d)+s:s+" ".repeat(d)};
+const kv=(k,v)=>pad("  "+k,20)+v;
+function alignTable(head,rows){
+  const all=[head,...rows],w=head.map((_,i)=>Math.max(...all.map(r=>cw(r[i]??"")))+2);
+  return all.map(r=>r.map((c,i)=>pad(c??"",w[i])).join("").replace(/[ ]+$/,"")).join("\n");
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  return new Promise((ok,no)=>{
+    const ta=document.createElement("textarea");
+    ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-9999px;opacity:0";
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    let r=false;try{r=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);r?ok():no(new Error("execCommand copy failed"));
+  });
+}
 
 const HDR={"UPS输入电缆":"UPS输入线材","UPS输出电缆":"UPS输出线材","电池组电缆":"电池线材"};
 function table(el,rows){
@@ -199,6 +244,10 @@ function specTable(sp,e){
   </tbody></table>`;
 }
 
+let REPORT="";
+const nowStr=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;};
+
 function calc(){
   const kva=n($("#kva").value), supply=+$("#supply").value, load=n($("#load").value), pf=n($("#pf").value),
         eff=n($("#eff").value), batv=n($("#batv").value), cellv=$("#cellv").value,
@@ -222,6 +271,40 @@ function calc(){
                  output:{switch_a:host["UPS输出开关"],cable:host["UPS输出电缆"]},
                  battery:{switch_a:host["电池组开关"],cable:host["电池组电缆"]}}:null;
 
+  /* ---- 纯文本报告（供复制） ---- */
+  const R=["UPS 蓄电池选型计算结果","生成时间："+nowStr(),"计算方法：恒功率法（W/单体 @1.75V/cell，25℃）",""];
+  R.push("【输入条件】",
+    kv("UPS 容量",kva+" kVA"),
+    kv("UPS 供电",supply===220?"220V 单相":"380V 三相"),
+    kv("负载率",load+"%"),
+    kv("功率因数 cosφ",String(pf)),
+    kv("逆变效率",eff+"%"),
+    kv("主机电池电压",batv+" Vdc"),
+    kv("单节电池电压",cellv==="auto"?"自动（12V 优先，不足转 2V）":cellv+"V"),
+    kv("后备时间",timeKey),
+    kv("工程裕量",eng?"启用（老化 1.25× × 设计 1.10×）":"未启用"),"");
+  R.push("【电气量】",
+    kv("UPS 实际功率",f(actual)+" kW"),
+    kv("最大输入电流",f(inA)+" A"),
+    kv("最大输出电流",f(outA)+" A"),
+    kv("电池组最大电流",f(groupA)+" A"),
+    kv("电池单体功率",f(cellPower)+" W/单体"),
+    kv("需求功率(含裕量)",f(req)+" W/单体"),"");
+  const specTxt=["【开关与线材规格】"];
+  if(sp){
+    const vd=(s,nd)=>{const x=parseFloat(s)||0;return x<nd?"⚠ 须换大":(x<nd*1.25?"△ 裕量<1.25":"✓")};
+    specTxt.push(alignTable(["回路","开关规格","线材规格","持续电流","需求(1.25×)","判定"],[
+      ["输入侧",sp.input.switch_a+" A",String(sp.input.cable),f(inA,1)+" A",f(inA*1.25,1)+" A",vd(sp.input.switch_a,inA)],
+      ["输出侧",sp.output.switch_a+" A",String(sp.output.cable),f(outA,1)+" A",f(outA*1.25,1)+" A",vd(sp.output.switch_a,outA)],
+      ["电池连接",sp.battery.switch_a+" A",String(sp.battery.cable),f(groupA,1)+" A",f(groupA*1.25,1)+" A",vd(sp.battery.switch_a,groupA)]
+    ]));
+  }else{
+    specTxt.push(kv("输入侧","未匹配标准主机，按 ≥1.25× 自选 "+f(inA*1.25,1)+" A"),
+                 kv("输出侧","未匹配标准主机，按 ≥1.25× 自选 "+f(outA*1.25,1)+" A"),
+                 kv("电池连接","未匹配标准主机，按 ≥1.25× 自选 "+f(groupA*1.25,1)+" A"));
+  }
+  specTxt.push("");
+
   cards($("#res-e"),[["UPS 实际功率",f(actual)+" kW"],["最大输入电流",f(inA)+" A"],["最大输出电流",f(outA)+" A"],
     ["电池组最大电流",f(groupA)+" A"],["电池单体功率",f(cellPower)+" W"],["需求 W/单体(含裕量)",f(req)]]);
   $("#res-s").innerHTML=specTable(sp,e);
@@ -231,7 +314,11 @@ function calc(){
     $("#res-b").innerHTML=`<div class="r"><span>选型</span><b>无匹配</b></div>`;
     $("#concl").innerHTML=`<div class="concl" style="border-left-color:#b91c1c;background:#fef2f2;border-color:#fecaca">
       4 组并联内（含 12V / 2V 全型号）无法满足 ${f(req)} W/单体，请缩短后备时间或提高直流电压平台。</div>`;
-    $("#tips").innerHTML="";return;
+    $("#tips").innerHTML="";
+    R.push("【电池选型】",kv("选型结果","无匹配（4 组并联内 12V / 2V 全型号均不满足 "+f(req)+" W/单体）"),"");
+    R.push(...specTxt);
+    R.push("【建议】","  缩短后备时间，或提高主机直流电压平台后重新计算。","");
+    REPORT=R.join("\n");return;
   }
   const model=pick.row["型号"], total=pick.cells*pick.g, wt=n(pick.row["重量"])*total;
   const cab=pick.cv===12?cabinetFor(model,pick.cells):null;
@@ -259,12 +346,65 @@ function calc(){
   if(pick.g>1)tips.push(`并联 ${pick.g} 组：须同型号同批次、等长电缆、做均流；组数须 ≤4 组`);
   if(load>80)tips.push("负载率偏高：单机建议 ≤70%，并机 ≤50%");
   $("#tips").innerHTML="<ul class='tips'>"+tips.map(t=>`<li>${t}</li>`).join("")+"</ul>";
+
+  /* ---- 报告：电池选型 + 规格 + 结论 + 复核提示 ---- */
+  const altTxt=pick.alts.length?pick.alts.map(a=>`${String(a.row["型号"]).startsWith(String(a.row["系列"]))?a.row["型号"]:a.row["系列"]+" "+a.row["型号"]}×${a.g}组（${f(a.margin)}倍）`).join("；"):"无";
+  R.push("【电池选型】",
+    kv("推荐型号",String(model).startsWith(String(pick.row["系列"]))?model:pick.row["系列"]+" "+model),
+    kv("系列 / 容量",`${pick.row["系列"]} 系列 / ${pick.row["容量"]}Ah / ${pick.row["电压"]}V`),
+    kv("单只尺寸",pick.row["尺寸"]+" mm"),
+    kv("单只重量",pick.row["重量"]+" kg"),
+    kv("电池组数",pick.g+" 组"),
+    kv("组内节数",pick.cells+" 节"),
+    kv("电池总数",total+" 节"),
+    kv("选型功率",f(pick.w)+" W/单体"),
+    kv("选型裕量",f(pick.margin)+" 倍（需求 "+f(req)+" W/单体）"),
+    kv("电池总重",f(wt,1)+" kg"),
+    kv("电池柜",cab?`${cab.型号}（${cab.尺寸}mm，单柜 ${cab.cap} 节）`:"电池架 / 定制柜"),
+    kv("备选方案",altTxt),"");
+  R.push(...specTxt);
+  R.push("【结论】",
+    kv("推荐配置",`${pick.g} 组 × ${pick.cells} 节 ${model}`),
+    kv("电池总数 / 总重",`${total} 节 / ${f(wt,1)} kg`),"");
+  R.push("【复核提示】");
+  tips.forEach((t,i)=>R.push("  "+(i+1)+". "+t.replace(/&lt;/g,"<").replace(/&gt;/g,">")));
+  R.push("");
+  R.push("—— 由「UPS 蓄电池选型计算器」生成；工程实施须结合厂家放电曲线与 GB 50174 / YD-T 799 复核。");
+  REPORT=R.join("\n");
 }
 
 $("#go").onclick=calc;
 $("#rs").onclick=()=>{$("#kva").value=10;$("#supply").value=220;$("#load").value=80;$("#pf").value="0.9";
   $("#eff").value=95;$("#batv").value=192;$("#cellv").value=12;$("#time").value="1小时";$("#eng").checked=false;calc();};
 $("#kva").addEventListener("input",e=>{$("#supply").value=(parseFloat(e.target.value)||0)>10?380:220});
+
+/* ---------- 复制结果 ---------- */
+$("#copy").onclick=async()=>{
+  const b=$("#copy");
+  if(!REPORT){b.textContent="请先计算";setTimeout(()=>b.textContent="复制结果",1500);return;}
+  try{await copyText(REPORT);b.textContent="✓ 已复制";b.classList.add("done");}
+  catch(e){b.textContent="复制失败，请手选";b.classList.add("fail");}
+  setTimeout(()=>{b.textContent="复制结果";b.classList.remove("done","fail");},2000);
+};
+
+/* ---------- 参考表：默认收起 / 一键展开 / 整体隐藏（记忆） ---------- */
+const refs=$("#refs"), dets=[...refs.querySelectorAll("details")];
+let refOpen=false;
+const syncRefAll=v=>{
+  if(v!==undefined){refOpen=v;dets.forEach(d=>{d.open=v});}
+  $("#refAll").textContent=refOpen?"全部收起":"全部展开";
+};
+$("#refAll").onclick=()=>syncRefAll(!refOpen);
+dets.forEach(d=>d.addEventListener("toggle",()=>{
+  refOpen=dets.every(x=>x.open);$("#refAll").textContent=refOpen?"全部收起":"全部展开";
+}));
+$("#refHide").onclick=()=>{
+  const hid=refs.style.display!=="none";
+  refs.style.display=hid?"none":"block";
+  $("#refHide").textContent=hid?"显示表格":"隐藏表格";
+  try{localStorage.setItem("upsCalc.refHidden",hid?"1":"0")}catch(e){}
+};
+try{if(localStorage.getItem("upsCalc.refHidden")==="1")$("#refHide").click();}catch(e){}
 
 table($("#t-host"),D.upsHosts);
 table($("#t-12"),D.lead12);
