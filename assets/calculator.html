@@ -65,6 +65,7 @@ details[open] summary:before{content:"▾"}
 .refttl{font-size:13px;font-weight:600;color:var(--mut);margin-right:auto}
 .mini{width:auto;padding:6px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;color:var(--tx);font-size:12px;font-weight:500;cursor:pointer}
 .mini:hover{border-color:var(--pri);color:var(--pri)}
+#refs{display:none}   /* 默认隐藏，JS 按记忆决定是否显示 */
 /* ---------- 移动端自适应 ---------- */
 @media(max-width:640px){
   .wrap{padding:16px 13px 44px}
@@ -149,9 +150,9 @@ details[open] summary:before{content:"▾"}
   </div>
 </div>
 <div class="refbar">
-  <span class="refttl">参考资料 · 4 张数据表（默认收起）</span>
+  <span class="refttl">参考资料 · 4 张数据表</span>
   <button id="refAll" class="mini" type="button">全部展开</button>
-  <button id="refHide" class="mini" type="button">隐藏表格</button>
+  <button id="refHide" class="mini" type="button">显示表格</button>
 </div>
 <div id="refs">
 <details><summary>UPS 主机配套规格（开关 / 线材 / 重量 / 尺寸）<em class="sw">左右滑动 →</em></summary><div class="body tw" id="t-host"></div></details>
@@ -387,24 +388,28 @@ $("#copy").onclick=async()=>{
   setTimeout(()=>{b.textContent="复制结果";b.classList.remove("done","fail");},2000);
 };
 
-/* ---------- 参考表：默认收起 / 一键展开 / 整体隐藏（记忆） ---------- */
+/* ---------- 参考表：默认隐藏 / 按需显示 / 一键展开（记忆） ---------- */
 const refs=$("#refs"), dets=[...refs.querySelectorAll("details")];
-let refOpen=false;
-const syncRefAll=v=>{
-  if(v!==undefined){refOpen=v;dets.forEach(d=>{d.open=v});}
-  $("#refAll").textContent=refOpen?"全部收起":"全部展开";
+let refOpen=false, refVisible=false;
+const applyAll=()=>{$("#refAll").textContent=refOpen?"全部收起":"全部展开";};
+const syncRefAll=v=>{if(v!==undefined){refOpen=v;dets.forEach(d=>{d.open=v});}applyAll();};
+const setRefVisible=v=>{
+  refVisible=v;
+  refs.style.display=v?"block":"none";
+  $("#refHide").textContent=v?"隐藏表格":"显示表格";
+  try{localStorage.setItem("upsCalc.refVisible",v?"1":"0")}catch(e){}
 };
-$("#refAll").onclick=()=>syncRefAll(!refOpen);
+$("#refHide").onclick=()=>setRefVisible(!refVisible);
+$("#refAll").onclick=()=>{
+  if(!refVisible){setRefVisible(true);syncRefAll(true);return;}  /* 隐藏状态下点「全部展开」：先显示再全部展开 */
+  syncRefAll(!refOpen);
+};
 dets.forEach(d=>d.addEventListener("toggle",()=>{
-  refOpen=dets.every(x=>x.open);$("#refAll").textContent=refOpen?"全部收起":"全部展开";
+  refOpen=dets.every(x=>x.open);applyAll();
 }));
-$("#refHide").onclick=()=>{
-  const hid=refs.style.display!=="none";
-  refs.style.display=hid?"none":"block";
-  $("#refHide").textContent=hid?"显示表格":"隐藏表格";
-  try{localStorage.setItem("upsCalc.refHidden",hid?"1":"0")}catch(e){}
-};
-try{if(localStorage.getItem("upsCalc.refHidden")==="1")$("#refHide").click();}catch(e){}
+let initVis=false;
+try{initVis=localStorage.getItem("upsCalc.refVisible")==="1"}catch(e){}
+setRefVisible(initVis);
 
 table($("#t-host"),D.upsHosts);
 table($("#t-12"),D.lead12);

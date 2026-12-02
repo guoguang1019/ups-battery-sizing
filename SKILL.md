@@ -1,6 +1,6 @@
 ---
 name: ups-battery-sizing
-version: 1.2.0
+version: 1.2.1
 description: UPS 阀控铅酸蓄电池选型与续航精算。用恒功率法（W/单体）核算 12V/2V 铅酸电池配置，输出电池型号、组数×节数、裕量、总重、电池柜，并同时给出输入侧 / 输出侧 / 电池连接三组的开关规格与线材规格（含 1.25 倍校核）。触发词：UPS 电池配置、蓄电池选型、后备时间计算、电池容量核算、UPS 续航、铅酸电池计算、电池组数、输入输出开关、电池开关电缆、kVA 选电池、UPS 电池柜、battery sizing。
 ---
 
@@ -72,7 +72,7 @@ python3 battery_sizing.py lead --input case.json --json
 |---|---|
 | 口头/文字答复 | 跑 CLI，把四段结论整理成自然语言 |
 | 方案书/计算书 | 用下方模板输出 Markdown，可再转 Word |
-| 客户要自己算 | `python3 scripts/build_calculator.py <输出路径>.html` 生成离线单页计算器（结果可一键复制为文本、参考表可折叠/隐藏，可直接发客户） |
+| 客户要自己算 | `python3 scripts/build_calculator.py <输出路径>.html` 生成离线单页计算器（结果可一键复制为文本、参考表默认隐藏按需调出，可直接发客户） |
 
 ### 计算书模板
 
